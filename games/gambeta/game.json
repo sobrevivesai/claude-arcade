@@ -1,0 +1,12 @@
+{
+  "name": "Gambeta Pro",
+  "description": "Fútbol 11 contra 11 con cámara de TV. La compu del host es la tele y los celulares se vuelven joysticks; desde otra compu ves el partido y jugás con el teclado.",
+  "author": "ClaudeArcade",
+  "mode": "multi",
+  "minPlayers": 1,
+  "maxPlayers": 8,
+  "emoji": "⚽",
+  "color": "#1d8a45",
+  "thumbnail": "thumb.jpg",
+  "controls": "Celular: joystick + PASE / TIRO / FILTRADO / CORRER · Teclado: WASD, J pase, K tiro (mantener), L filtrado, Shift correr, Esc pausa"
+}

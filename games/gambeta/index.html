@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gambeta Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden>
+    <div id="bug"></div>
+    <div id="setp" hidden></div>
+    <canvas id="radar" width="210" height="136"></canvas>
+    <div id="curs"></div>
+    <div id="who"></div>
+  </div>
+  <div id="banner"></div>
+  <div id="menu"></div>
+  <div id="keys" class="kb">⌨️ <b>WASD</b> mover · <b>J</b> pase · <b>K</b> tiro (mantené para más fuerza) · <b>L</b> filtrado · <b>Shift</b> correr · <b>Esc</b> pausa · en defensa: <b>J</b> cambia de jugador, <b>K</b> barrida, <b>L</b> presionar</div>
+  <script src="/sdk/arcade-sdk.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
