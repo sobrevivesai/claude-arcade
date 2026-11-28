@@ -1,0 +1,12 @@
+{
+  "name": "Último en Pie",
+  "description": "Battle royale: saltás del avión a una isla, juntás armas y equipo, la zona se achica y el último que queda vivo gana. Con bots.",
+  "author": "ClaudeArcade",
+  "mode": "multi",
+  "minPlayers": 1,
+  "maxPlayers": 8,
+  "emoji": "🪂",
+  "color": "#d9822b",
+  "thumbnail": "thumb.jpg",
+  "controls": "WASD moverse · Clic disparar · Clic der. apuntar · F agarrar/saltar · Tab inventario · M mapa · R recargar · 7-0 curas"
+}
