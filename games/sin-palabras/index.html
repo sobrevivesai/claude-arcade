@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sin Palabras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bar"></div>
+  <div id="top">
+    <div class="tl"><b id="lvl">Nivel 1</b><small id="lvlOf"></small></div>
+    <div class="tc"><div id="lives" title="Niveles"></div><div id="stars" title="Estrellas"></div></div>
+    <div class="tr"><button id="btnHelp" title="Cómo se juega">❔</button><button id="btnMute" title="Sonido">🔊</button></div>
+  </div>
+  <div id="table">
+    <div id="felt"><div class="ring"></div><div class="logo">SIN PALABRAS</div>
+      <div id="pile"></div>
+      <div id="center"></div>
+    </div>
+    <div id="seats"></div>
+  </div>
+  <div id="hand"></div>
+  <div id="actions">
+    <button id="btnStar" class="act star">⭐ ESTRELLA</button>
+    <button id="btnReady" class="act go">✋ LISTO</button>
+    <button id="btnStop" class="act stop">🛑 ¡PARÁ!</button>
+  </div>
+  <div id="vote" hidden></div>
+  <div id="banner"></div>
+  <div id="lobby" hidden></div>
+  <div id="help" hidden><div class="box">
+    <h2>Sin Palabras</h2>
+    <p>Todos juegan <b>en equipo</b>. Hay cartas del 1 al 100. En el nivel 1 cada uno tiene 1 carta, en el nivel 2 tiene 2, y así.</p>
+    <p>Tienen que tirar <b>todas las cartas al centro de menor a mayor</b>, pero <b>sin hablar</b>: no hay turnos, cada uno tira cuando siente que le toca. Si alguien tira una carta y otro tenía una más baja, <b>vuelven al nivel 1</b>.</p>
+    <p><b>✋ Listo:</b> antes de cada nivel todos ponen la mano en la mesa para concentrarse. <b>🛑 Pará:</b> cualquiera puede frenar y vuelven a concentrarse. <b>⭐ Estrella:</b> si todos están de acuerdo, cada uno descarta su carta más baja.</p>
+    <p>Al pasar los niveles 2 y 4 ganan una estrella. Si pasan el <b>nivel 5</b>, ¡ganan todos!</p>
+    <button class="go">¡Dale!</button></div></div>
+  <div id="toast"></div>
+  <script src="/sdk/arcade-sdk.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
