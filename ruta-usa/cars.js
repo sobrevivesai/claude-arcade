@@ -3,7 +3,7 @@ const Cars=(()=>{
 const lin=h=>{const c=new THREE.Color(h).convertSRGBToLinear();return[c.r,c.g,c.b]},T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z);
 const W=[1,1,1],GL=[.01,.014,.018],BK=[.014,.014,.015],TR=[.02,.02,.021],CH=[.4,.41,.43],HL=[1,.97,.9],RL=[.55,.012,.01],AM=[.7,.25,.02];
 // [geometría, color, matriz, tinte (1 pintura, 0 fijo, -1 luz), rugosidad]
-function merge(parts){const P=[],N=[],K=[],A=[],I=[];for(const[g,c,m,t=0,r=.6]of parts){if(m)g.applyMatrix4(m);const o=P.length/3,p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<p.length/3;i++){K.push(...c);A.push(t,r)}if(g.index)for(const v of g.index.array)I.push(v+o);else for(let i=0;i<p.length/3;i++)I.push(i+o)}
+function merge(parts){const P=[],N=[],K=[],A=[],I=[];for(const[g,c,m,t=0,r=.6]of parts){if(m)g.applyMatrix4(m);const o=P.length/3,p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=3){P.push(p[i],p[i+1],p[i+2]);if(Math.hypot(n[i],n[i+1],n[i+2])>.3)N.push(n[i],n[i+1],n[i+2]);else N.push(Math.sign(p[i])*.7,.7,0)}for(let i=0;i<p.length/3;i++){K.push(...c);A.push(t,r)}if(g.index)for(const v of g.index.array)I.push(v+o);else for(let i=0;i<p.length/3;i++)I.push(i+o)}
   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('color',new THREE.Float32BufferAttribute(K,3));q.setAttribute('aT',new THREE.Float32BufferAttribute(A,2));q.setIndex(I);return q}
 const f=(a,x)=>{if(x<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(x<=a[i][0]){const u=(x-a[i-1][0])/(a[i][0]-a[i-1][0]),s=u*u*(3-2*u)*.5+u*.5;return a[i-1][1]+(a[i][1]-a[i-1][1])*s}return a[a.length-1][1]};
 const B=(x0,x1,y0,y1,w,c,z=0,t=0,r=.6)=>[new THREE.BoxGeometry(x1-x0,y1-y0,w),c,T((x0+x1)/2,(y0+y1)/2,z),t,r];
@@ -20,15 +20,15 @@ function body(s,n,ng){const o=[],P=[],xs=[];for(let i=0;i<=n;i++){const u=i/n,e=
     const slope=i=>Math.abs(f(s.roof,gx[i+1])-f(s.roof,gx[i]))/(gx[i+1]-gx[i])>.3&&(!s.ws||gx[i]>=s.ws[0]&&gx[i]<=s.ws[1]),pil=i=>{const x=(gx[i]+gx[i+1])/2;return s.pil.some(p=>Math.abs(x-p[0])<p[1])},R=5,glass=(i,j)=>j===0?!pil(i):slope(i)&&j>0;
     for(const g of both(G,R,(i,j)=>glass(i,j)))o.push([g,GL,null,0,.05]);for(const g of both(G,R,(i,j)=>!glass(i,j)))o.push([g,W,null,1,.28])}
   return o}
-function wheel(x,r,z,hi,tw=.23){const o=[],s=Math.sign(z),n=hi?14:7;if(hi){const t=new THREE.CylinderGeometry(r,r,tw,n);t.rotateX(Math.PI/2);o.push([t,TR,T(x,r,z-s*tw/2),0,.9])}const d=(q,c,k,ro)=>{const g=new THREE.CircleGeometry(q,hi?14:7);if(s<0)g.rotateY(Math.PI);o.push([g,c,T(x,r,z+s*k),0,ro])};if(!hi)d(r,TR,.002,.9);d(r*.68,CH,.006,.25);
-  if(hi){for(let k=0;k<5;k++){const a=k/5*6.283,g=new THREE.CircleGeometry(r*.155,7);if(s<0)g.rotateY(Math.PI);o.push([g,BK,T(x+Math.cos(a)*r*.4,r+Math.sin(a)*r*.4,z+s*.008),0,.8])}d(r*.13,CH,.012,.2)}return o}
-const arch=(x,r,z,hi)=>{const g=new THREE.CircleGeometry(r*1.2,hi?16:6,-.25,Math.PI+.5);if(z<0)g.rotateY(Math.PI);return[g,BK,T(x,r*1.02,z+Math.sign(z)*.006),0,.9]};
+function wheel(x,r,z,hi,tw=.23){const o=[],s=Math.sign(z),n=hi?14:7;if(hi){const t=new THREE.CylinderGeometry(r,r,tw,n);t.rotateX(Math.PI/2);o.push([t,TR,T(x,r,z-s*tw/2),0,.9])}const d=(q,c,k,ro)=>{const g=new THREE.CircleGeometry(q,hi?14:7);if(s<0)g.rotateY(Math.PI);o.push([g,c,T(x,r,z+s*k),0,ro])};if(!hi)d(r,TR,.045,.9);d(r*.68,CH,hi?.016:.09,.3);
+  if(hi){for(let k=0;k<5;k++){const a=k/5*6.283,g=new THREE.CircleGeometry(r*.155,7);if(s<0)g.rotateY(Math.PI);o.push([g,BK,T(x+Math.cos(a)*r*.4,r+Math.sin(a)*r*.4,z+s*.028),0,.8])}d(r*.13,CH,.028,.25)}return o}
+const arch=(x,r,z,hi)=>{const g=new THREE.CircleGeometry(r*1.2,hi?16:6,-.25,Math.PI+.5);if(z<0)g.rotateY(Math.PI);return[g,BK,T(x,r*1.02,z+Math.sign(z)*(hi?.006:.025)),0,.9]};
 function make(s,hi){const o=body(s,hi?22:6,hi?16:7),w=x=>f(s.w,x),yb=x=>f(s.belt,x);
   for(const x of s.ax)for(const z of[1,-1]){o.push(arch(x,s.r,z*w(x),hi));o.push(...wheel(x,s.r,z*(w(x)+.012),hi))}
   const F=s.x1,Rr=s.x0,yf=s.lf,yr=s.lr,wf=w(F-.12),wb=w(Rr+.1);
   for(const z of[1,-1]){o.push(B(F-.2,F+.012,yf-.07,yf+.075,.36,HL,z*(wf-.16),-1,.1));if(hi)o.push(B(F-.16,F+.016,yf-.105,yf-.075,.4,AM,z*(wf-.17),0,.2));
     if(s.tall)o.push(B(Rr-.015,Rr+.12,yr-.2,yr+.28,.15,RL,z*(wb-.05),-1,.2));else o.push(B(Rr-.015,Rr+.14,yr-.07,yr+.1,.42,RL,z*(wb-.2),-1,.2))}
-  {const g=new THREE.PlaneGeometry(F-Rr-.25,wb*2+.1);g.rotateX(-Math.PI/2);o.push([g,[.004,.004,.005],T((F+Rr)/2,.025,0),0,1])}
+  {const g=new THREE.PlaneGeometry(F-Rr-.25,wb*2+.1);g.rotateX(-Math.PI/2);o.push([g,[.004,.004,.005],T((F+Rr)/2,.07,0),0,1])}
   if(!hi)return o;
   o.push(B(F-.05,F+.018,yf-.27,yf-.07,wf*1.05,BK,0,0,.5),B(F-.06,F+.022,s.sy,s.sy+.13,wf*1.5,TR,0,0,.7),B(Rr-.022,Rr+.06,s.sy,s.sy+.13,wb*1.5,TR,0,0,.7),B(Rr-.02,Rr,s.py||yr-.24,(s.py||yr-.24)+.13,.32,[.75,.76,.78],0,0,.5));
   if(hi){o.push(B(F,F+.026,yf-.19,yf-.175,wf*.95,CH,0,0,.2),B(F+.005,F+.03,yf-.16,yf-.07,.12,CH,0,0,.2));for(const z of[1,-1]){const m=s.mx;o.push(B(m-.1,m+.06,yb(m)+.04,yb(m)+.19,.2,W,z*(w(m)+.1),1,.3),B(m-.105,m-.1,yb(m)+.055,yb(m)+.175,.17,CH,z*(w(m)+.1),0,.05));
