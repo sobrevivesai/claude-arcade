@@ -16,8 +16,8 @@ button,input{font:inherit;color:var(--ink)}button{background:var(--panel);border
 .g{background:linear-gradient(#2a323bd9,#12171dd9);color:#fff;border:1px solid #ffffff38;border-radius:50%;padding:0;display:grid;place-content:center;box-shadow:0 3px 10px #0006}.g.dn{background:#ffe600;color:#111;filter:none}#top button,#sig button,#ped button{position:relative}#top button::after,#sig button::after,#horn::after,#act::after,#act2::after{content:'';position:absolute;inset:-6px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 :root{--vw:1vw;--vh:1vh;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}:root.rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
-html,body{touch-action:none}.panel{touch-action:pan-x pan-y;overscroll-behavior:contain}#ui>button,#top button,#sig button{touch-action:none}html.gap,html.gap body{height:var(--H);overflow:visible}
-#stage{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#22303a}#ui{position:absolute;top:var(--st);right:var(--sr);bottom:max(var(--sb)*.6,var(--gap,0px));left:var(--sl);transform:translateZ(0);pointer-events:none}#ui>*{pointer-events:auto}
+html,body{touch-action:none}.panel{touch-action:pan-x pan-y;overscroll-behavior:contain}#ui>button,#top button,#sig button{touch-action:none}:root.rot #hud{left:22px}html.gap,html.gap body{height:var(--H);overflow:visible}
+#stage{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#22303a}#ui{position:absolute;top:var(--st);right:var(--sr);bottom:calc(var(--sb)*.5);left:var(--sl);transform:translateZ(0);pointer-events:none}#ui>*{pointer-events:auto}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .panel{position:fixed;z-index:6;background:var(--panel);border-radius:14px;padding:14px;overflow:auto;box-shadow:0 8px 30px #0006}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.hd h1,.hd h2{margin:0;font-size:22px;line-height:1.1}.hd button,.main{background:var(--acc);color:#111;font-weight:600}
@@ -93,7 +93,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-ac
 <div id="app" class="panel" hidden><div class="hd"><h2>Jugar como app</h2><button data-close>Cerrar</button></div>
 <p>El iPhone no deja que un juego web oculte la barra por sí solo. Agrégalo a la pantalla de inicio y se abrirá sin barras:</p>
 <ol><li>Abre este juego en <b>Safari</b> (no dentro de otra app).</li><li>Toca Compartir y luego <b>Agregar a inicio</b>.</li><li>Deja activado <b>Abrir como app web</b> y toca Agregar.</li><li>Abre el icono «Ruta USA» . Se juega siempre en horizontal, aunque tengas el giro bloqueado.</li></ol></div>
-<div id="info" class="panel" hidden><div class="hd"><h2>Sobre el juego</h2><button data-close>Cerrar</button></div><p id="ver">Versión 24 dic, 19:30</p>
+<div id="info" class="panel" hidden><div class="hd"><h2>Sobre el juego</h2><button data-close>Cerrar</button></div><p id="ver">Versión 24 dic, 19:50</p>
 <p>Los 48 estados contiguos a escala 1:25: unos 187 × 119 km para conducir. El resto del mundo se ve en el mapa, pero todavía no se puede visitar.</p>
 <ul><li><b>Datos reales:</b> costas, lagos, ríos, estados, trazado y número de las carreteras, posición y población de las ciudades, relieve y color del suelo visto desde satélite.</li>
 <li><b>Generado:</b> calles, edificios, comercios, tráfico, peatones, caminos rurales, la forma exacta de las montañas y cada árbol. Las marcas de letreros y tiendas son inventadas.</li>

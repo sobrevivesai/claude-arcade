@@ -9,7 +9,7 @@ const SIDE=[1,-1];
 // kg: carga dentro del remolque (0 a 20887). solo: tractor sin remolque
 const UPG={brk:1,bal:0};
 function build(kg=20887,solo=false){if(kg===true)kg=20887;if(kg===false)kg=0;
-  const q=kg/20887,loaded=q>.35,mt=8600,ms=solo?1:6800+kg,ht=.85-UPG.bal,hs=1.2+.22*q-UPG.bal;
+  const q=kg/20887,loaded=q>.35,mt=8600,ms=solo?1:6800+kg,ht=(solo?1.44:.85)-UPG.bal,hs=1.6-.06*q-UPG.bal;
   const cg=4700/mt*T.WB,d=.356;                       // CG del tractor y quinta rueda, desde el centro del tándem
   const back=solo?7:(6800*7.1+kg*6.23)/(6800+kg),rear=ms*back/T.kpin,pin=solo?0:ms-rear;
   const fs=(4700+pin*d/T.WB)/2,fd=(mt+pin-2*fs)/4,ft=rear/4;
@@ -40,8 +40,8 @@ function newState(x=0,y=0,yaw=0,dz=0){const L=V.back-V.hp[0];
   return{B:[mk(x,y,V.h[0]+dz,yaw),V.solo?mk(x,y,V.h[0]+dz,yaw):mk(x-L*Math.cos(yaw),y-L*Math.sin(yaw),V.h[1]+dz,yaw)],
   steer:0,max:T.maxDeg,gear:0,dir:1,shift:0,rpm:700,stop:0,boost:0,air:0,sp:0,lat:0,r:0,up:1,art:0,ay:0,imp:0,on:10,D:V.W.map(w=>w.h)}}
 const roadTan=(s,max)=>{const u=s/T.lock;return Math.tan(-max*RAD*u*(.6+.4*u*u))};
-// Hasta unos 90 km/h la dirección se limita para no volcar; cerca de 100 ese margen desaparece.
-const maxAngle=(v,lat)=>{const q=clamp((v-24.5)/2.5,0,1);return Math.min(T.maxDeg,(Math.atan(T.WB*(.42+.33*q)*G/Math.max(v*v,1))+(v>3?Math.max(0,Math.atan(Math.abs(lat)/v)-.1):0))/RAD+2+3*q)};
+// Hasta unos 75 km/h la dirección se limita para no volcar; desde unos 80 un volantazo a fondo lo tumba.
+const maxAngle=(v,lat)=>{const q=clamp((v-21.5)/2.5,0,1);return Math.min(T.maxDeg,(Math.atan(T.WB*(.42+.33*q)*G/Math.max(v*v,1))+(v>3?Math.max(0,Math.atan(Math.abs(lat)/v)-.1):0))/RAD+2+3*q)};
 const wheelAngle=(s,y,max)=>{const t=roadTan(s,max);return Math.atan(t/(1-y*t/T.WB))};
 const M=[new Float64Array(9),new Float64Array(9)],F=[new Float64Array(6),new Float64Array(6)],O=[new Float64Array(3),new Float64Array(3)];
 function axes(b,i){const[a,c,d,w]=b.q,R=M[i];
