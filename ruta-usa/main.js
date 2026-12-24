@@ -258,12 +258,12 @@ $('bmap').onclick=()=>open_(openP==='map'?null:'map');$('bsty').onclick=()=>open
 // que la pantalla no se apague mientras juegas
 {let wl=null;const lock=async()=>{try{if(!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch{}};addEventListener('pointerdown',lock,{passive:true})}
 $('act2').onclick=()=>Biz.parkHere();$('rad').onclick=()=>{Sound.start();$('rad').textContent='Radio: '+Sound.radio()};$('gpsw').append(Nav.cv);const sTxt=()=>{$('snd').textContent='Sonido: '+(Sound.on?'sí':'no');$('voz').textContent='Voz del GPS: '+(Sound.voice?'sí':'no')};sTxt();$('snd').onclick=()=>{Sound.start();Sound.toggle();sTxt()};$('voz').onclick=()=>{Sound.toggleV();sTxt()};
-for(const e of['pointerdown','keydown'])addEventListener(e,()=>Sound.start(),{passive:true});document.addEventListener('visibilitychange',()=>Sound.pause(document.hidden));
+for(const e of['pointerdown','pointerup','touchend','keydown'])addEventListener(e,()=>Sound.start(),{passive:true});document.addEventListener('visibilitychange',()=>Sound.pause(document.hidden));
 {const h=$('horn');h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);Sound.start();Sound.horn(1);h.classList.add('on');Life.honk=performance.now()/1000;e.preventDefault()});for(const x of['pointerup','pointercancel','lostpointercapture'])h.addEventListener(x,()=>{Sound.horn(0);h.classList.remove('on')})}
 $('gpsw').onclick=()=>open_('map');$('bmore').onclick=()=>open_(openP==='more'?null:'more');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>open_(null));
 const cab=Cabin.make(Nav.cv);rig[0].n.add(cab.root);
-let view=0,orb=0,orbP=0;const VN=['atrás','cabina','arriba','lado'];const setView=()=>{$('cam').textContent='Vista: '+VN[view];orb=orbP=0;snap=true;const f=view===1;cab.root.visible=f;cabM.forEach(m=>m.visible=!f);document.body.classList.toggle('fp',f);size();gpsT=0};$('cam').onclick=()=>{view=(view+1)%4;setView()};
+let view=0,orb=0,orbP=0;const VN=['atrás','cabina','arriba','lado'];const setView=()=>{$('cam').setAttribute('aria-label','Vista: '+VN[view]);orb=orbP=0;snap=true;const f=view===1;cab.root.visible=f;cabM.forEach(m=>m.visible=!f);document.body.classList.toggle('fp',f);size();gpsT=0};$('cam').onclick=()=>{view=(view+1)%4;setView()};
 $('reset').onclick=()=>{open_(null);redo(2)};$('data').onclick=()=>open_('info');$('bvio').onclick=()=>{vList();open_('vio')};$('fix').onclick=()=>{const f=Biz.tow();redo(2);note('Grúa: '+Biz.usd(f),'El camión sigue dañado: pasa por un taller',false)};
 const W=$('wheel');let pid=null,last=0;const ang=e=>{const b=W.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;return Math.hypot(x,y)<14?null:Math.atan2(y,x)};
 W.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;W.setPointerCapture(pid);last=ang(e);inp.grab=true;e.preventDefault()});
@@ -271,6 +271,18 @@ W.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const a=ang(e);
 for(const x of['pointerup','pointercancel','lostpointercapture'])W.addEventListener(x,e=>{if(e.pointerId===pid){pid=null;inp.grab=false}});
 for(const id of['gas','brk']){const b=$(id);b.addEventListener('pointerdown',e=>{held[id].add(e.pointerId);b.setPointerCapture(e.pointerId);e.preventDefault()});for(const x of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(x,e=>held[id].delete(e.pointerId))}
 const cv=$('c');let op=null;cv.addEventListener('pointerdown',e=>{if(openP&&openP!=='map')open_(null);op=[e.pointerId,e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!op||op[0]!==e.pointerId)return;orb-=(e.clientX-op[1])*.008;orbP=clamp(orbP+(e.clientY-op[2])*.005,-.5,.75);op[1]=e.clientX;op[2]=e.clientY});for(const x of['pointerup','pointercancel'])cv.addEventListener(x,()=>op=null);
+// Toques: el iPhone no manda "click" si hay otro dedo en la pantalla o si el dedo se corre un poco, así que se detectan aquí
+{const dn=new Map(),HOLD=new Set(['gas','brk','horn']),NOW=new Set(['sl','sr','cam']);let done=-1e9,eat=false;
+const off=o=>{o.b.classList.remove('dn')},fire=b=>{done=performance.now();if(b.isConnected&&!b.disabled)b.click()};
+addEventListener('pointerdown',e=>{eat=false;if(e.pointerType==='mouse')return;const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||HOLD.has(b.id))return;const o={b,x:e.clientX,y:e.clientY,p:!!b.closest('.panel'),now:NOW.has(b.id)};dn.set(e.pointerId,o);b.classList.add('dn');if(o.now)fire(b)},true);
+addEventListener('pointermove',e=>{const o=dn.get(e.pointerId);if(o&&Math.hypot(e.clientX-o.x,e.clientY-o.y)>(o.p?16:48)){off(o);dn.delete(e.pointerId);if(!o.now)eat=true}},true);
+addEventListener('pointerup',e=>{const o=dn.get(e.pointerId);if(!o)return;dn.delete(e.pointerId);off(o);eat=true;if(!o.now)fire(o.b)},true);
+addEventListener('pointercancel',e=>{const o=dn.get(e.pointerId);if(o){off(o);dn.delete(e.pointerId)}},true);
+document.addEventListener('touchend',e=>{if(eat){eat=false;if(e.cancelable)e.preventDefault()}},{passive:false,capture:true});
+document.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&performance.now()-done<450){e.preventDefault();e.stopImmediatePropagation()}},true);
+// pasar el pulgar de un pedal al otro sin levantarlo
+for(const id of['gas','brk'])$(id).addEventListener('pointermove',e=>{const n=['gas','brk'].find(k=>held[k].has(e.pointerId));if(!n)return;const k=n==='gas'?'brk':'gas',r=$(k).getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right){held[n].delete(e.pointerId);held[k].add(e.pointerId)}});
+for(const id of['gas','brk'])for(const x of['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(x,e=>{held.gas.delete(e.pointerId);held.brk.delete(e.pointerId)})}
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const k=(e.key||'').toLowerCase();if(k==='q')setSig(sigS===-1?0:-1);if(k==='e')setSig(sigS===1?0:1)});
 const kmap={ArrowUp:'gas',w:'gas',ArrowDown:'brk',s:'brk',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'},kf=v=>e=>{if(e.target.tagName==='INPUT')return;const k=kmap[e.key]||kmap[(e.key||'').toLowerCase()];if(k){inp.keys[k]=v;e.preventDefault()}else if(v&&e.key==='Escape')open_(null)};addEventListener('keydown',kf(true));addEventListener('keyup',kf(false));
