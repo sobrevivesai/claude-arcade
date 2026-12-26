@@ -74,9 +74,11 @@ let cc;const CC=2048;
 function indexCities(){cc=new Map;M.cities.forEach((c,i)=>{const r=Math.max(110,230*Math.pow(c[2]/20000,.36)),h=c[2]<40000?0:Math.min(330,14*Math.pow(c[2]/40000,.6));c.push(r,h);
   for(let a=Math.floor((c[3]-r)/CC);a<=Math.floor((c[3]+r)/CC);a++)for(let b=Math.floor((c[4]-r)/CC);b<=Math.floor((c[4]+r)/CC);b++){const k=ck(a,b);cc.has(k)?cc.get(k).push(c):cc.set(k,[c])}})}
 const U=[0,0,0];
-function urban(x,y){const L=cc.get(ck(Math.floor(x/CC),Math.floor(y/CC)));let q=1,t=0,pp=0;
+function urban0(x,y){const L=cc.get(ck(Math.floor(x/CC),Math.floor(y/CC)));let q=1,t=0,pp=0;
   if(L)for(const c of L){const d=Math.hypot(x-c[3],y-c[4]);if(d<c[5]){q*=d/c[5];if(c[2]>pp)pp=c[2];if(c[6]){const e=d/(.3*c[5]);t=Math.max(t,c[6]*Math.exp(-e*e))}}}
   U[0]=1-q;U[1]=t;U[2]=pp;return U[0]}
+// El patio del garaje inicial está en el campo: terreno llano alrededor, sin cambiar las calles
+function urban(x,y){urban0(x,y);const s=sites[979];if(s){const d=Math.hypot(x-(s[1]+.5)*BX,(y-(s[2]+.5)*BY)*1.45);if(d<160)U[0]=Math.max(U[0],.2*ss(160,72,d))}return U[0]}
 const near=(x,y)=>{let b=null,m=1e9;for(const c of M.cities){const d=Math.hypot(x-c[3],y-c[4])-c[5]*1.5;if(d<m){m=d;b=c}}return{c:b,d:Math.hypot(x-b[3],y-b[4])}};
 // Calles en cuadrícula. Tipos: 1 residencial, 2 avenida, 3 camino rural, 4 calle con aceras.
 // Una calle solo existe si sus dos extremos siguen hacia otra calle o carretera: no quedan calles sueltas.
@@ -88,10 +90,10 @@ const mem=(m,f)=>(ns,i,j)=>{const k=(i*4096+j)*2+ns;let v=m.get(k);if(v===undefi
 // Caminos rurales sobre una malla de 1024 m, podando los que no llevan a ninguna parte
 const act=(a,b)=>hash(a,b,7)<.72;
 const rr0=mem(memo[3],(ns,a,b)=>{if(!act(a,b)||!act(ns?a:a+1,ns?b+1:b))return 0;const x=a*1024,y=b*1024;for(let k=0;k<=6;k++){const px=ns?x:x+k*171,py=ns?y+k*171:y;if(landAt(px,py)<45)return 0;if(k%3===0&&(rough(px,py)>.2||dry(px,py)>.8))return 0}return 1});
-const tied=(a,b)=>{const x=a*1024,y=b*1024;return distG(segNear(x,y),x,y)<14||urban(x,y)>.16};
+const tied=(a,b)=>{const x=a*1024,y=b*1024;return distG(segNear(x,y),x,y)<14||urban0(x,y)>.16};
 const rdeg=(f,a,b)=>f(1,a,b)+f(1,a,b-1)+f(0,a,b)+f(0,a-1,b);
 const rr=mem(memo[4],(ns,a,b)=>rr0(ns,a,b)&&(rdeg(rr0,a,b)>1||tied(a,b))&&(ns?rdeg(rr0,a,b+1)>1||tied(a,b+1):rdeg(rr0,a+1,b)>1||tied(a+1,b))?1:0);
-const base=(ns,i,j)=>{const x=ns?i*BX:(i+.5)*BX,y=ns?(j+.5)*BY:j*BY,x0=ns?x:i*BX,y0=ns?j*BY:y,x1=ns?x:x0+BX,y1=ns?y0+BY:y,line=ns?i%4===0:j%6===0,d=urban(x,y),t=U[1],pop=U[2];let ty=0;
+const base=(ns,i,j)=>{const x=ns?i*BX:(i+.5)*BX,y=ns?(j+.5)*BY:j*BY,x0=ns?x:i*BX,y0=ns?j*BY:y,x1=ns?x:x0+BX,y1=ns?y0+BY:y,line=ns?i%4===0:j%6===0,d=urban0(x,y),t=U[1],pop=U[2];let ty=0;
   if(d>0&&d+(noise(x/300,y/300,5)-.5)*.14>.13&&landAt(x,y)>18&&landAt(x0,y0)>18&&landAt(x1,y1)>18)ty=line&&d>.24&&pop>60000?2:t>26||d>.5&&pop>25000?4:1;
   if(ty===1&&!line&&hash(i,j,ns?1:2)<.15)ty=0;
   if(!ty&&(ns?i%8===0:j%12===0)&&rr(ns,Math.floor((x+1)/1024),Math.floor((y+1)/1024)))ty=3;
@@ -223,9 +225,9 @@ function gen(ix,iy){
       pole(xa+3,ya+3,0,14,()=>{pl(xa+3,ya+3,0,.6,14,.6,.5,.51,.52);pl(xa+3,ya+3,9.4,.7,4.2,8.6,...col)});c.sgB.push(xa+2.5,ya+3,9.6,.12,3.8,8.2,0,3,0,0,xa+3.5,ya+3,9.6,.12,3.8,8.2,0,3,0,0);
       for(let k=0;k<5;k++)for(const g of[1,-1]){const X=g>0?xb-6-k*4.6:xa+6+k*4.6;if(Math.abs(X-cx)<22)continue;rect(c.fx,X-2.2,yb-20,X-2.05,yb-3,2);if(hash(a_(s),k*2+(g>0?1:0),63)<.6){c.big.push(X,yb-10.5,0,1,1,1,-Math.PI/2,...CC_[hash(a_(s),k,64)*CC_.length|0]);c.bld.push([X,yb-10.5,1.3,7,4])}}
       for(const x of[xa+w*.25,xa+w*.75])pole(x,yb-1,0,9,()=>{pl(x,yb-1,0,.24,9,.24,.3,.31,.32);c.lamp.push(x,yb-2,8.8)});occ.push([cx,(ya+yb)/2,w,l]);return}
-    const x1=xa+w*.1,x2=AG?xb-w*.3:xb-w*.24;P(x1,yn,x2,yb-3,T===2?7:9,wht);P(x2+1.5,yn+2,xb-w*.06,yb-3,AG?9.6:6.4,[1,1,1],T===0?0:1);roofBits((x1+x2)/2,(yn+yb)/2,9,w*.4,l*.2,5);
+    const HM=T===1&&!s[4],x1=HM?cx-14:xa+w*.1,x2=HM?cx+4:AG?xb-w*.3:xb-w*.24;P(x1,yn,x2,yb-3,T===2?7:9,wht);P(x2+1.5,yn+2,HM?x2+12:xb-w*.06,yb-3,AG?9.6:HM?4.6:6.4,[1,1,1],T===0?0:1);roofBits((x1+x2)/2,(yn+yb)/2,9,HM?11:w*.4,l*.2,HM?2:5);
     // portones
-    const n=T===2?4:7,d=(x2-x1)/n;for(let k=0;k<n;k++){const x=x1+d*(k+.5);pl(x,yn-.06,AG?1.1:0,d*.66,AG?3.2:4.6,.14,...(T===2?[.05,.05,.06]:[.62,.63,.64]));pl(x,yn-.05,AG?4.4:4.7,d*.74,.25,.2,...col);for(let q=1;q<5&&T!==2;q++)pl(x,yn-.14,(AG?1.1:0)+q*.8,d*.66,.05,.05,.4,.4,.41);
+    const n=HM?2:T===2?4:7,d=(x2-x1)/n;for(let k=0;k<n;k++){const x=x1+d*(k+.5);pl(x,yn-.06,AG?1.1:0,d*.66,AG?3.2:4.6,.14,...(T===2?[.05,.05,.06]:[.62,.63,.64]));pl(x,yn-.05,AG?4.4:4.7,d*.74,.25,.2,...col);for(let q=1;q<5&&T!==2;q++)pl(x,yn-.14,(AG?1.1:0)+q*.8,d*.66,.05,.05,.4,.4,.41);
       if(AG){pl(x-d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);pl(x+d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);if(hash(a_(s),k,61)<.5){c.big.push(x,yn-7.4,0,1,1,1,-Math.PI/2,...CC_[hash(a_(s),k,62)*CC_.length|0]);c.bld.push([x,yn-7.4,1.3,7,4])}}
       if(!AG){rect(c.fx,x-d*.42,yn-15,x-d*.42+.15,yn-1,3);rect(c.fx,x+d*.42-.15,yn-15,x+d*.42,yn-1,3)}
       if(T===2&&k%2===0){for(let q=0;q<4;q++)pl(x+d*.42,yn-1.2,q*.28,1,.27,1,.03,.03,.03)}}

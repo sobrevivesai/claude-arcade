@@ -1,21 +1,21 @@
 // Texturas pintadas por código y los 6 estilos gráficos
 const Styles=[
- {id:'dia',name:'Mediodía de verano',note:'Sol alto, robles verdes, torres de vidrio y ladrillo',sw:['#3f7fc4','#a9cdea','#5f7d3c'],
+ {id:'dia',name:'Summer noon',note:'High sun, green oaks, glass and brick towers',sw:['#3f7fc4','#a9cdea','#5f7d3c'],
   sun:[.45,.78,.38],sunC:0xfff1dc,sunI:2.5,hemi:[0xbfd8f5,0x6f6a55,.75],top:[38,92,168],mid:[112,165,218],hor:[196,216,230],cloud:.46,cloudC:[255,255,255],fog:.00135,exp:.82,
   ground:[1,1,1],rough:.92,leaf:[[74,104,38],[92,118,44],[40,72,44]],trunk:'#4c3d2d',grass:[112,128,58],tower:'vidrio',mid_:'ladrillo',house:'tablas',tint:'#8fb2cc'},
- {id:'sur',name:'Atardecer del suroeste',note:'Hora dorada, palmeras, estuco, adobe y polvo en el aire',sw:['#4b5d8f','#f0a35e','#b0734a'],
+ {id:'sur',name:'Southwest sunset',note:'Golden hour, palm trees, stucco, adobe and dust',sw:['#4b5d8f','#f0a35e','#b0734a'],
   sun:[-.86,.2,.42],sunC:0xffa860,sunI:2.3,hemi:[0xa9a4c8,0x8a5a3c,.62],top:[58,80,132],mid:[188,148,140],hor:[250,186,118],cloud:.4,cloudC:[255,176,120],fog:.00165,exp:.86,
   ground:[1.14,.98,.78],rough:.95,leaf:[[122,112,48],[138,118,52],[74,86,48]],trunk:'#5b4330',grass:[176,146,78],tower:'piedra',mid_:'estuco',house:'adobe',tint:'#d9a679',lit:.35},
- {id:'lluvia',name:'Lluvia del Pacífico',note:'Asfalto mojado con reflejos, abetos oscuros y cielo cerrado',sw:['#5c6770','#98a4ab','#2f4636'],
+ {id:'lluvia',name:'Pacific rain',note:'Wet shiny asphalt, dark firs and a heavy sky',sw:['#5c6770','#98a4ab','#2f4636'],
   sun:[.3,.85,-.4],sunC:0xc9d6e2,sunI:.65,hemi:[0xb4c2cc,0x4a5048,1.05],top:[92,104,114],mid:[128,140,148],hor:[166,176,182],cloud:.95,cloudC:[176,186,192],fog:.0026,exp:.95,
   ground:[.72,.82,.72],rough:.2,wet:1,leaf:[[52,78,36],[60,84,40],[26,50,36]],trunk:'#2e2620',grass:[78,104,48],tower:'vidrio',mid_:'ladrillo',house:'madera',tint:'#6f8794',precip:'rain',lit:.5,head:1},
- {id:'nieve',name:'Invierno nevado',note:'Nieve en campos y techos, árboles desnudos y pinos blancos',sw:['#8aa3bd','#e4ecf2','#c2ccd3'],
+ {id:'nieve',name:'Snowy winter',note:'Snow on fields and roofs, bare trees and white pines',sw:['#8aa3bd','#e4ecf2','#c2ccd3'],
   sun:[.72,.34,.5],sunC:0xffe6cb,sunI:1.75,hemi:[0xc9dcf2,0xaab4c0,.95],top:[96,134,176],mid:[162,188,210],hor:[222,228,232],cloud:.72,cloudC:[240,243,247],fog:.0021,exp:.8,
   ground:[1,1,1],snow:.88,rough:.7,leaf:[[0,0,0],[0,0,0],[44,66,54]],bare:1,trunk:'#4b4038',grass:[168,154,120],tower:'piedra',mid_:'ladrillo',house:'madera',tint:'#9fb3c4',precip:'snow',lit:.25},
- {id:'noche',name:'Noche de ciudad',note:'Ventanas encendidas, farolas, faros y cielo estrellado',sw:['#0b1230','#26304f','#f3b45a'],
+ {id:'noche',name:'City night',note:'Lit windows, street lamps, headlights and stars',sw:['#0b1230','#26304f','#f3b45a'],
   sun:[-.4,.7,-.5],sunC:0x9db2e2,sunI:.7,hemi:[0x5a6ca8,0x3a3440,.95],top:[6,9,24],mid:[16,22,46],hor:[52,48,62],cloud:.28,cloudC:[44,46,66],fog:.0016,exp:1.12,
   ground:[.9,.95,1],rough:.55,leaf:[[52,76,34],[60,82,38],[28,52,36]],trunk:'#2e2822',grass:[80,96,48],tower:'vidrio',mid_:'panel',house:'tablas',tint:'#3b4a66',night:1,lit:1.5,head:1},
- {id:'otono',name:'Otoño con niebla',note:'Hojas rojas y doradas, casas de piedra y niebla baja al amanecer',sw:['#a8b0b4','#e6cfae','#b5551f'],
+ {id:'otono',name:'Foggy autumn',note:'Red and gold leaves, stone houses and low morning fog',sw:['#a8b0b4','#e6cfae','#b5551f'],
   sun:[.8,.26,-.42],sunC:0xffd2a0,sunI:1.9,hemi:[0xc6ccd2,0x7a624a,.85],top:[126,148,170],mid:[190,194,194],hor:[232,214,190],cloud:.6,cloudC:[246,230,212],fog:.0036,exp:.86,
   ground:[1.3,1,.72],rough:.8,leaf:[[176,78,28],[196,138,40],[48,66,40]],trunk:'#3d3128',grass:[158,130,66],tower:'piedra',mid_:'ladrillo',house:'madera',tint:'#b4a28c',lit:.4,head:1}];
 
@@ -133,7 +133,7 @@ function sky(st){const W=1024,H=512,[c,g]=cv(W,H),d=g.createImageData(W,H),p=d.d
   g.putImageData(d,0,0);const t=tex(c,{an:1});t.mapping=THREE.EquirectangularReflectionMapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t}
 function glow(){const[c,g]=cv(128,128),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.12,'rgba(255,255,255,.62)');q.addColorStop(.4,'rgba(255,255,255,.14)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128);return tex(c,{clamp:1})}
 // Planta baja comercial: escaparates, toldos y letreros inventados
-const SH=['CAFÉ LUNA','PIZZA','FARMACIA','HARDWARE','BOOKS','DELI 24H','TACOS','BANK','LAUNDRY','BAKERY','GROCERY','BARBER','DINER','OPTICAL','MUSIC','PHO','FLOWERS','GYM','TOYS','SUSHI','LIQUOR','PAWN','SHOES','VET','NAILS','DENTAL','PIZZERÍA SOL','COLMADO','PHONE FIX','CYCLES','BURGERS','WINGS','THAI','RAMEN','ICE CREAM','JEWELRY','TAILOR','PRINT SHOP','FURNITURE','ANTIQUES','CLEANERS','BRIDAL','GAMES','TRAVEL','INSURANCE','CARNICERÍA','SALON','GARDEN'];
+const SH=['MOON CAFE','PIZZA','PHARMACY','HARDWARE','BOOKS','DELI 24H','TACOS','BANK','LAUNDRY','BAKERY','GROCERY','BARBER','DINER','OPTICAL','MUSIC','PHO','FLOWERS','GYM','TOYS','SUSHI','LIQUOR','PAWN','SHOES','VET','NAILS','DENTAL','SUNNY PIZZA','CORNER SHOP','PHONE FIX','CYCLES','BURGERS','WINGS','THAI','RAMEN','ICE CREAM','JEWELRY','TAILOR','PRINT SHOP','FURNITURE','ANTIQUES','CLEANERS','BRIDAL','GAMES','TRAVEL','INSURANCE','BUTCHER','SALON','GARDEN'];
 function shops(st,seed){const N=1024,H_=2048,q=128,r=R0(seed),[c,g]=cv(N,H_),[m,k]=cv(N/2,H_/2),[e,l]=cv(N/2,H_/2);k.scale(.5,.5);l.scale(.5,.5);k.fillStyle='rgb(0,220,0)';k.fillRect(0,0,N,H_);l.fillStyle='#000';l.fillRect(0,0,N,H_);let s=0;const P=['#8e1f1c','#1f4e79','#1e5e3c','#b06a12','#2b2b2e','#6b2f5b','#0f6b6b','#a33d1a','#264d3a','#5a1f2e','#d0a020','#2d6fa8'];
   for(let j=0;j<16;j++){let i=0;while(i<8){const n=Math.min(8-i,r()<.3?1:r()<.7?2:3),x=i*q,w=n*q,y=j*q,col=P[r()*P.length|0],wl=['#7d5a49','#a89a86','#5b5d60','#8c8f90','#c2b8a4','#3f4a52','#9b6b4e','#d6d0c2'][r()*8|0],nm=SH[s++%SH.length];g.fillStyle=wl;g.fillRect(x,y,w,q);speck(g,0,0,0,0,r);
     g.fillStyle='#17191b';g.fillRect(x+6,y+42,w-12,q-50);const a=g.createLinearGradient(x,y+42,x+40,y+q);a.addColorStop(0,'#9fb4bf');a.addColorStop(.35,'#46545c');a.addColorStop(1,'#20282c');g.fillStyle=a;g.fillRect(x+9,y+45,w-18,q-58);
@@ -145,7 +145,7 @@ function shops(st,seed){const N=1024,H_=2048,q=128,r=R0(seed),[c,g]=cv(N,H_),[m,
     i+=n}}
   return{map:tex(c,{an:8}),rm:tex(m,{lin:1}),em:tex(e)}}
 // Vallas y letreros con marcas inventadas: 2×4
-function ads(){const[c,g]=cv(1024,1024),A=[['ROAD DINER','Desayuno todo el día','#8e1f1c','#ffe9b8'],['MOTEL SOL','Habitaciones libres','#12324f','#ffcf5a'],['GAS & GO','Diésel · Café · Duchas','#0f5c3f','#ffffff'],['BIG BURGER','Salida 12','#d6741a','#2a1407'],['TIRE KING','Llantas para camión','#1d1f22','#ffd400'],['BBQ PIT','Humo lento, 14 horas','#4a1a12','#f7d9a8'],['LAKE RESORT','A 20 minutos','#1b6f8a','#ffffff'],['TRUCK STOP','Abierto 24 horas','#f0c419','#1b1b1b']];
+function ads(){const[c,g]=cv(1024,1024),A=[['ROAD DINER','Breakfast all day','#8e1f1c','#ffe9b8'],['SUN MOTEL','Rooms available','#12324f','#ffcf5a'],['GAS & GO','Diesel · Coffee · Showers','#0f5c3f','#ffffff'],['BIG BURGER','Exit 12','#d6741a','#2a1407'],['TIRE KING','Truck tires','#1d1f22','#ffd400'],['BBQ PIT','Slow smoked, 14 hours','#4a1a12','#f7d9a8'],['LAKE RESORT','20 minutes away','#1b6f8a','#ffffff'],['TRUCK STOP','Open 24 hours','#f0c419','#1b1b1b']];
   A.forEach(([a,b,f,t],i)=>{const x=i%2*512,y=(i>>1)*256;const q=g.createLinearGradient(x,y,x+512,y+256);q.addColorStop(0,f);q.addColorStop(1,'#'+new THREE.Color(f).multiplyScalar(.6).getHexString());g.fillStyle=q;g.fillRect(x,y,512,256);g.fillStyle=t;g.globalAlpha=.16;g.beginPath();g.arc(x+430,y+190,120,0,7);g.fill();g.globalAlpha=1;g.font='800 74px "Hanken Grotesk",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(a,x+256,y+106,470);g.font='600 36px "Hanken Grotesk",Arial,sans-serif';g.fillText(b,x+256,y+182,450);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;g.strokeRect(x+9,y+9,494,238)});return tex(c,{an:8})}
 // Letrero verde de autopista
 function sign(c,g,road,L){g.clearRect(0,0,512,256);g.fillStyle='#0b5a3a';g.beginPath();g.roundRect?g.roundRect(2,2,508,252,22):g.rect(2,2,508,252);g.fill();g.strokeStyle='#f2f4f0';g.lineWidth=7;g.beginPath();g.roundRect?g.roundRect(11,11,490,234,16):g.rect(11,11,490,234);g.stroke();
