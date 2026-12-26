@@ -109,13 +109,16 @@ const tieNode=(i,j)=>{const x=i*BX,y=j*BY;return distG(segNear(x,y),x,y)<9};
 const xm=new Map;function edgeX(ns,i,j){const k=ek(ns,i,j);let v=xm.get(k);if(v)return v;if(xm.size>20000)xm.clear();v=[];const x0=i*BX,y0=j*BY,x1=ns?x0:x0+BX,y1=ns?y0+BY:y0,S=segNear((x0+x1)/2,(y0+y1)/2);for(let q=0;q<S.length;q+=SS){if(S[q+5]!==2||S[q+6]>.4||!cross(x0,y0,x1,y1,S[q],S[q+1],S[q+2],S[q+3]))continue;const o=ns?0:1,t_=((ns?x0:y0)-S[q+o])/((S[q+2+o]-S[q+o])||1e-6);v.push((ns?S[q+1]+(S[q+3]-S[q+1])*t_-y0:S[q]+(S[q+2]-S[q])*t_-x0))}xm.set(k,v);return v}
 function gridDist(x,y){let m=1e9;const i=Math.round(x/BX),j=Math.round(y/BY),a=Math.floor(x/BX),b=Math.floor(y/BY);
   let e=edge(1,i,b);if(e)m=Math.abs(x-i*BX)-WT[e];e=edge(0,a,j);if(e)m=Math.min(m,Math.abs(y-j*BY)-WT[e]);return m}
-const signal=(i,j)=>{const n=Math.max(edge(1,i,j)%3?edge(1,i,j):0,edge(1,i,j-1)%3?edge(1,i,j-1):0),e=Math.max(edge(0,i,j)%3?edge(0,i,j):0,edge(0,i-1,j)%3?edge(0,i-1,j):0);return n>=2&&e>=2&&(n===2||e===2||(i+j)%2===0)};
+const signal=(i,j)=>{const n=Math.max(edge(1,i,j)%3?edge(1,i,j):0,edge(1,i,j-1)%3?edge(1,i,j-1):0),e=Math.max(edge(0,i,j)%3?edge(0,i,j):0,edge(0,i-1,j)%3?edge(0,i-1,j):0);return n>=2&&e>=2||(n===2&&e===1||n===1&&e===2)&&hash(i,j,83)<.45};
+const sigO=w=>w>8?w-.8:w+.75;   // dónde va el poste del semáforo: en la acera, nunca sobre el asfalto
 const legs=(i,j)=>[edge(1,i,j-1),edge(1,i,j),edge(0,i-1,j),edge(0,i,j)];   // sur, norte, oeste, este
 const ctl=(ns,i,j)=>{if(signal(i,j))return'sig';const L=legs(i,j),me=ns?Math.max(L[0],L[1]):Math.max(L[2],L[3]),ot=ns?Math.max(L[2],L[3]):Math.max(L[0],L[1]);if(!ot)return'go';const R_=[0,1,4,2,3],q=[0,1,4,2,3];return q[me]>q[ot]?'go':'stop'};
 // Terrenos de agencias, garajes y talleres: [tipo, manzana i, j, ciudad]
 let sites=[],siteM=new Map;const lmM=new Map,tollM=new Map;let tolls=[];const siteZone=s=>{const x=s[1]*BX+BX/2,y=s[2]*BY+BY*.3;return[x,y]};
 // Muelle libre para estacionar el remolque: centro de la puerta y borde del edificio
-const dock=s=>{const[T,a,b]=s,t=[edge(0,a,b),edge(0,a,b+1),edge(1,a,b),edge(1,a+1,b)],mg=e=>e?WT[e]+(e===1?.4:e===3?3:0):1,ya=b*BY+mg(t[0]),yb=(b+1)*BY-mg(t[1]),xa=a*BX+mg(t[2]),xb=(a+1)*BX-mg(t[3]),w=xb-xa,l=yb-ya,x1=xa+w*.1,x2=T===0?xb-w*.3:xb-w*.24,n=7,d=(x2-x1)/n,yn=ya+l*.62,H=k=>T===0&&hash(a*7+b,k,61)<.5;let best=null;for(let k=1;k<n-1;k++){if(H(k))continue;const v=Math.abs(k-3)+(H(k-1)?1:0)+(H(k+1)?1:0);if(!best||v<best[0])best=[v,x1+d*(k+.5)]}return{x:best?best[1]:x1+d*.5,y:yn,w:d}};
+const dockL=s=>{const[T,a,b]=s,A_=T===0||T===4,t=[edge(0,a,b),edge(0,a,b+1),edge(1,a,b),edge(1,a+1,b)],mg=e=>e?WT[e]+(e===1?.4:e===3?3:0):1,ya=b*BY+mg(t[0]),yb=(b+1)*BY-mg(t[1]),xa=a*BX+mg(t[2]),xb=(a+1)*BX-mg(t[3]),w=xb-xa,l=yb-ya,x1=xa+w*.1,x2=A_?xb-w*.3:xb-w*.24,n=7,d=(x2-x1)/n,yn=ya+l*.62,H=k=>A_&&hash(a*7+b,k,61)<.5;return{D:Array.from({length:n},(_,k)=>({k,x:x1+d*(k+.5),o:H(k)})),y:yn,w:d,xa,xb,ya,yb}};
+// Muelle según la dificultad: en experto queda entre dos remolques (los que falten se ponen solo durante la maniobra)
+const dock=(s,hard=0,seed=0)=>{const L=dockL(s),F=L.D.filter(q=>!q.o&&q.k>0&&q.k<6),O=k=>L.D[k]&&L.D[k].o?1:0;let q;if(hard){F.sort((p,r)=>O(r.k-1)+O(r.k+1)-O(p.k-1)-O(p.k+1)||hash(p.k,seed,5)-hash(r.k,seed,5));q=F[0]}else{F.sort((p,r)=>Math.abs(p.k-3)+(O(p.k-1)+O(p.k+1))*1.2-Math.abs(r.k-3)-(O(r.k-1)+O(r.k+1))*1.2);q=F[0]}q=q||L.D.find(q=>!q.o)||L.D[3];return{x:q.x,y:L.y,w:L.w,xa:L.xa,xb:L.xb,ya:L.ya,yb:L.yb,doors:L.D,add:hard?[q.k-1,q.k+1].filter(k=>!O(k)).map(k=>L.D[k].x):[]}};
 const camera=(i,j)=>hash(i,j,91)<.38&&signal(i,j);
 const limit=(k,u)=>k===0?(u>.13?90:110):k===1?90:k===3?50:u>.13?60:90,SL=[0,40,60,70,50];   // km/h
 const phase=(i,j,t)=>{const q=(t+hash(i,j,77)*26)%26;return q<11?[0,2]:q<13?[1,2]:q<24?[2,0]:[2,1]};   // 0 verde, 1 ámbar, 2 rojo: [norte-sur, este-oeste]
@@ -125,7 +128,7 @@ const COL={h:[[0,27],[28,43],[44,54],[161,171]],e:[0,[107,119],[73,97],[98,106],
 // Tipos de instancias
 const N_T=7;                                 // especies: 2 frondosas, conífera, palmera, desierto, arbusto, hierba
 function gen(ix,iy){
-  const x0=ix*C,y0=iy*C,R=rng((ix*73856093^iy*19349663)|0),c={ix,iy,x0,y0,bld:[],b:[[],[],[],[],[]],roof:[],plain:[],small:[],rail:[],el:null,brk:[],tree:[],spd:[],car:[[],[],[],[],[],[]],ped:[],wire:[],sgn:[],sig:[],join:[],end:[],xsig:[],wind:[],beacon:[],fu:[],fx:[],fe:[],sgB:[],site:[],big:[],cow:[],lm:[],gas:[],toll:[],stop:[],adv:[],E:[],hw:[],veg:Array.from({length:N_T},()=>[]),lamp:[],hill:null,water:false};
+  const x0=ix*C,y0=iy*C,R=rng((ix*73856093^iy*19349663)|0),c={ix,iy,x0,y0,bld:[],b:[[],[],[],[],[]],roof:[],plain:[],small:[],rail:[],el:null,brk:[],tree:[],spd:[],car:Array.from({length:14},()=>[]),ped:[],wire:[],sgn:[],sig:[],join:[],end:[],xsig:[],wind:[],beacon:[],fu:[],fx:[],fe:[],sgB:[],site:[],big:[],cow:[],lm:[],gas:[],toll:[],stop:[],adv:[],E:[],hw:[],veg:Array.from({length:N_T},()=>[]),lamp:[],hill:null,water:false};
   const S=segs(x0-40,y0-40,x0+C+40,y0+C+40),mx=x0+C/2,my=y0+C/2,[lon,lat]=lonlat(mx,my);
   // Relieve: plano junto a las vías, sube al alejarse
   const amp=ss(.06,.75,rough(mx,my)),N=16,h=new Float32Array(17*17),ld=new Float32Array(17*17);let any=false,wet=false;
@@ -179,7 +182,8 @@ function gen(ix,iy){
   const put=(k,x,y,sx,sy,z,hh,g,b,q,m)=>{if(!clear(x,y,sx,sy,m)||inLoop(x,y))return false;c.b[k].push(x,y,z,sx,hh,sy,0,g,b,q);c.bld.push([x,y,sx/2,sy/2,z+hh]);occ.push([x,y,sx+1,sy+1]);return true};
   const tr=(k,x,y,s)=>{if(dist(S,x,y)>2&&landAt(x,y)>8&&!occ.some(o=>Math.abs(o[0]-x)<o[2]/2+1&&Math.abs(o[1]-y)<o[3]/2+1))c.veg[k].push(x,y,groundAt(c,x,y),s,s*(.9+R()*.25),s,R()*6.28,.8+R()*.35,.85+R()*.25,.8+R()*.3),k<4&&c.tree.push([x,y,groundAt(c,x,y),s])};
   const CC_=[[.82,.82,.8],[.05,.05,.06],[.42,.44,.46],[.2,.21,.23],[.5,.04,.03],[.05,.13,.32],[.8,.8,.78],[.3,.27,.22],[.04,.17,.12],[.62,.6,.55]];
-  const car=(x,y,rot,k=R()<.44?0:R()<.52?1:R()<.55?2:R()<.6?4:3)=>{if(dist(S,x,y)<1.5||landAt(x,y)<8)return;c.car[k].push(x,y,groundAt(c,x,y),1,1,1,rot+(R()-.5)*.04,...CC_[R()*CC_.length|0])};
+  const jit=a=>{const v=.8+R()*.4;return a.map(q=>Math.min(1,q*v*(.94+R()*.12)))};
+  const car=(x,y,rot,k=R()<.3?0:R()<.32?1:R()<.3?9:R()<.3?2:R()<.36?11:R()<.4?10:R()<.45?4:R()<.5?13:3)=>{if(dist(S,x,y)<1.5||landAt(x,y)<8)return;c.car[k].push(x,y,groundAt(c,x,y),1,1,1,rot+(R()-.5)*.04,...jit(CC_[R()*CC_.length|0]))};
   // Estacionamiento con filas de autos; el largo va en y
   const pole=(x,y,z,h,f)=>{const a=c.plain.length,l=c.lamp.length,s=c.spd.length,o=c.stop.length;f();c.brk.push([x,y,z,h,a,c.plain.length,l,c.lamp.length,c.spd.length>s?s:-1,c.stop.length>o?o:-1])};
   const lot=(xa,ya,xb,yb,fill)=>{const n=Math.max(1,Math.floor((xb-xa)/16)),w=(xb-xa)/n;for(let i=0;i<n;i++){const a=xa+i*w;pad(a,ya,a+w,yb,COL.lot);for(let y=Math.ceil((ya-y0)/2.6667)*2.6667+y0+1.33;y<yb-1.4;y+=2.6667)for(const s of[0,1])if(R()<fill&&!occ.some(o=>Math.abs(o[0]-(a+w/2))<o[2]/2+w/2&&Math.abs(o[1]-y)<o[3]/2+1.5))car(a+(s?w-2.6:2.6),y,s?Math.PI:0)}
@@ -210,7 +214,7 @@ function gen(ix,iy){
     if(R()<.1&&!conif)sm(bx,by,.02,6.5,.12,3.6,.08,.4,.5);
     if(R()<.75)tr(cityTree(),bx+(R()-.5)*8,by+(R()-.5)*5,6+R()*6);if(R()<.4)tr(cityTree(),h?sx0-4:sx0+sg*3.4,h?sy0+sg*3.4:sy0-4,5+R()*4);for(let k=0;k<3;k++)if(R()<.6)tr(5,h?x-ax/2+k*3:x-sg*(l/2+.8),h?y-sg*(ay/2+.8):y-ay/2+k*3,.9+R()*.6);return true};
   // Agencia (0), garaje (1) o taller (2): patio amplio al sur, edificio al norte
-  const siteBlock=(s,xa,ya,xb,yb)=>{const T=s[0],cx=(xa+xb)/2,w=xb-xa,l=yb-ya,F=c.fu,yn=ya+l*.62;c.site.push(s);rect(F,xa,ya,xb,yb,0);const col=[[.12,.3,.55],[.75,.36,.06],[.1,.42,.22],[.55,.07,.05]][T],wht=[.85,.85,.83];
+  const siteBlock=(s,xa,ya,xb,yb)=>{const T=s[0],cx=(xa+xb)/2,w=xb-xa,l=yb-ya,F=c.fu,yn=ya+l*.62;c.site.push(s);rect(F,xa,ya,xb,yb,0);const col=[[.12,.3,.55],[.75,.36,.06],[.1,.42,.22],[.55,.07,.05],[.2,.24,.3]][T],AG=T===0||T===4,TS=T===4?6:T,wht=[.85,.85,.83];
     const P=(x0_,y0_,x1_,y1_,h,tone,k=3)=>{const x=(x0_+x1_)/2,y=(y0_+y1_)/2;c.b[k].push(x,y,0,x1_-x0_,h,y1_-y0_,0,...tone);c.bld.push([x,y,(x1_-x0_)/2,(y1_-y0_)/2,h]);occ.push([x,y,x1_-x0_+1,y1_-y0_+1]);pl(x,y,h,x1_-x0_+.4,.7,y1_-y0_+.4,...col)};
     if(T===3){ // parada de camiones: surtidores techados al sur, tienda y estacionamiento al norte
       const gx=cx,gy=(b_(s)+.3)*BY;for(const g of[-21,0,21])for(const o of[-4.6,4.6]){pl(gx+g,gy+o,0,3.2,.22,1.1,.6,.6,.58);for(const e of[-.8,.8])pl(gx+g+e,gy+o,.22,.8,1.75,.55,.86,.86,.84),pl(gx+g+e,gy+o,1.4,.6,.35,.58,.04,.05,.06);if(o>0){pl(gx+g,gy+o,.2,.4,5.6,.4,.75,.76,.77);c.bld.push([gx+g,gy+o,.35,.35,5.6])}}
@@ -219,17 +223,17 @@ function gen(ix,iy){
       pole(xa+3,ya+3,0,14,()=>{pl(xa+3,ya+3,0,.6,14,.6,.5,.51,.52);pl(xa+3,ya+3,9.4,.7,4.2,8.6,...col)});c.sgB.push(xa+2.5,ya+3,9.6,.12,3.8,8.2,0,3,0,0,xa+3.5,ya+3,9.6,.12,3.8,8.2,0,3,0,0);
       for(let k=0;k<5;k++)for(const g of[1,-1]){const X=g>0?xb-6-k*4.6:xa+6+k*4.6;if(Math.abs(X-cx)<22)continue;rect(c.fx,X-2.2,yb-20,X-2.05,yb-3,2);if(hash(a_(s),k*2+(g>0?1:0),63)<.6){c.big.push(X,yb-10.5,0,1,1,1,-Math.PI/2,...CC_[hash(a_(s),k,64)*CC_.length|0]);c.bld.push([X,yb-10.5,1.3,7,4])}}
       for(const x of[xa+w*.25,xa+w*.75])pole(x,yb-1,0,9,()=>{pl(x,yb-1,0,.24,9,.24,.3,.31,.32);c.lamp.push(x,yb-2,8.8)});occ.push([cx,(ya+yb)/2,w,l]);return}
-    const x1=xa+w*.1,x2=T===0?xb-w*.3:xb-w*.24;P(x1,yn,x2,yb-3,T===2?7:9,wht);P(x2+1.5,yn+2,xb-w*.06,yb-3,T===0?9.6:6.4,[1,1,1],T===0?0:1);roofBits((x1+x2)/2,(yn+yb)/2,9,w*.4,l*.2,5);
+    const x1=xa+w*.1,x2=AG?xb-w*.3:xb-w*.24;P(x1,yn,x2,yb-3,T===2?7:9,wht);P(x2+1.5,yn+2,xb-w*.06,yb-3,AG?9.6:6.4,[1,1,1],T===0?0:1);roofBits((x1+x2)/2,(yn+yb)/2,9,w*.4,l*.2,5);
     // portones
-    const n=T===2?4:7,d=(x2-x1)/n;for(let k=0;k<n;k++){const x=x1+d*(k+.5);pl(x,yn-.06,T===0?1.1:0,d*.66,T===0?3.2:4.6,.14,...(T===2?[.05,.05,.06]:[.62,.63,.64]));pl(x,yn-.05,T===0?4.4:4.7,d*.74,.25,.2,...col);for(let q=1;q<5&&T!==2;q++)pl(x,yn-.14,(T===0?1.1:0)+q*.8,d*.66,.05,.05,.4,.4,.41);
-      if(T===0){pl(x-d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);pl(x+d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);if(hash(a_(s),k,61)<.5){c.big.push(x,yn-7.4,0,1,1,1,-Math.PI/2,...CC_[hash(a_(s),k,62)*CC_.length|0]);c.bld.push([x,yn-7.4,1.3,7,4])}}
-      if(T!==0){rect(c.fx,x-d*.42,yn-15,x-d*.42+.15,yn-1,3);rect(c.fx,x+d*.42-.15,yn-15,x+d*.42,yn-1,3)}
+    const n=T===2?4:7,d=(x2-x1)/n;for(let k=0;k<n;k++){const x=x1+d*(k+.5);pl(x,yn-.06,AG?1.1:0,d*.66,AG?3.2:4.6,.14,...(T===2?[.05,.05,.06]:[.62,.63,.64]));pl(x,yn-.05,AG?4.4:4.7,d*.74,.25,.2,...col);for(let q=1;q<5&&T!==2;q++)pl(x,yn-.14,(AG?1.1:0)+q*.8,d*.66,.05,.05,.4,.4,.41);
+      if(AG){pl(x-d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);pl(x+d*.36,yn-.25,.6,.3,.7,.4,.05,.05,.05);if(hash(a_(s),k,61)<.5){c.big.push(x,yn-7.4,0,1,1,1,-Math.PI/2,...CC_[hash(a_(s),k,62)*CC_.length|0]);c.bld.push([x,yn-7.4,1.3,7,4])}}
+      if(!AG){rect(c.fx,x-d*.42,yn-15,x-d*.42+.15,yn-1,3);rect(c.fx,x+d*.42-.15,yn-15,x+d*.42,yn-1,3)}
       if(T===2&&k%2===0){for(let q=0;q<4;q++)pl(x+d*.42,yn-1.2,q*.28,1,.27,1,.03,.03,.03)}}
     if(T===1){for(let k=0;k<2;k++){pl(xa+6+k*3.4,yb-9,0,2.8,3.4,8,.75,.76,.77);c.bld.push([xa+6+k*3.4,yb-9,1.4,4,3.4])}}
     // zona marcada en el patio
     const zx=(s[1]+.5)*BX,zy=(s[2]+.3)*BY,Zw=13,Zh=4.2;for(const g of[1,-1]){rect(c.fx,zx-Zw,zy+g*Zh-.15,zx+Zw,zy+g*Zh+.15,3);rect(c.fx,zx+g*Zw-.15,zy-Zh,zx+g*Zw+.15,zy+Zh,3)}for(let k=-5;k<6;k++)flat_(c.fx,[zx+k*2.2-.9,zy-Zh+.5,zx+k*2.2-.55,zy-Zh+.5,zx+k*2.2+.25,zy-Zh+2,zx+k*2.2-.1,zy-Zh+2],3);
     // letrero alto, cerca y luces
-    pole(xa+3,ya+3,0,11,()=>{pl(xa+3,ya+3,0,.5,11,.5,.5,.51,.52);pl(xa+3,ya+3,7.4,.7,4.2,8.6,...col)});c.sgB.push(xa+2.5,ya+3,7.6,.12,3.8,8.2,0,T,0,0,xa+3.5,ya+3,7.6,.12,3.8,8.2,0,T,0,0,(x1+x2)/2,yn-.2,T===2?5.2:6.2,13,2.2,.2,0,T,1,0);
+    pole(xa+3,ya+3,0,11,()=>{pl(xa+3,ya+3,0,.5,11,.5,.5,.51,.52);pl(xa+3,ya+3,7.4,.7,4.2,8.6,...col)});c.sgB.push(xa+2.5,ya+3,7.6,.12,3.8,8.2,0,TS,0,0,xa+3.5,ya+3,7.6,.12,3.8,8.2,0,TS,0,0,(x1+x2)/2,yn-.2,T===2?5.2:6.2,13,2.2,.2,0,TS,1,0);
     for(let x=xa+1;x<xb;x+=4){sm(x+2,yb-.6,0,4,1.8,.06,.5,.52,.53);sm(x,yb-.6,0,.1,2,.1,.4,.41,.42)}
     for(const x of[xa+w*.3,xa+w*.7])pole(x,ya+2,0,9,()=>{pl(x,ya+2,0,.24,9,.24,.3,.31,.32);pl(x,ya+3,8.8,.3,.15,2.4,.3,.31,.32);c.lamp.push(x,ya+4,8.8)});
     for(let k=0;k<4;k++)car(xb-5,ya+l*.42+k*3.1-6,Math.PI,k%3);occ.push([zx,zy,40,l*.5]);for(let k=0;k<4;k++)tr(cityTree(),xa+w*.86+k*3,ya+1.6,5)};
@@ -269,6 +273,8 @@ function gen(ix,iy){
   // Calles, de menor a mayor
   for(const pass of[3,1,4,2])for(const[ns,x,y,e]of E)if(e===pass){const w=WT[e],k=COL.e[e],q=ns?BY:BX,r=Math.round(q/VT)*VT;ns?strip(x,y,x,y+q,1,0,1,0,w,k,0,r):strip(x,y,x+q,y,0,-1,0,-1,w,k,0,r)}
   const node=(i,j)=>{const n=Math.max(...[edge(1,i,j),edge(1,i,j-1)].map(e=>WT[e])),e=Math.max(...[edge(0,i,j),edge(0,i-1,j)].map(e=>WT[e]));return[n,e]};
+  // placa con el nombre de la calle que cruza
+  const nmS=(x,y,z,a,n)=>c.spd.push([x,y,z-1.7,a,-(24+((n%8)+8)%8),2.1,2.6]);
   const stopS=(x,y,rot)=>{if(dist(S,x,y)>.25&&landAt(x,y)>4)pole(x,y,0,2.5,()=>c.stop.push(x,y,0,1,1,1,rot,1,1,1))};
   for(let i=0;i<2;i++)for(let j=0;j<3;j++){const a=I0+i,b=J0+j,[wx,wy]=node(a,b);if(!wx||!wy)continue;const x=a*BX,y=b*BY,far=dist(S,x,y),F=c.fx,L=legs(a,b),big=wx>8&&wy>8,sg=signal(a,b)&&far>1;
     rect(F,x-wx,y-wy,x+wx,y+wy,0);const Q=2.7;
@@ -280,8 +286,8 @@ function gen(ix,iy){
       for(const s of[1,-1]){if(L[s>0?1:0]){zb(0,(wx-Q)*2,o=>rect(F,x-wx+Q+o-.24,y+s*(wy-.2),x-wx+Q+o+.24,y+s*(wy-2.5),2));const xa=x-s*(wx-Q-.2),xb=x-s*.35;rect(F,xa,y+s*(wy+1),xb,y+s*(wy+1.5),2)}
         if(L[s>0?3:2]){zb(0,(wy-Q)*2,o=>rect(F,x+s*(wx-.2),y-wy+Q+o-.24,x+s*(wx-2.5),y-wy+Q+o+.24,2));const ya=y+s*(wy-Q-.2),yb=y+s*.35;rect(F,x+s*(wx+1),ya,x+s*(wx+1.5),yb,2)}}}
     if(sg){c.sig.push([x,y,wx,wy,a,b]);if(camera(a,b))for(const g of[1,-1]){const X=x+g*(wx+.6),Y=y+g*(wy+7);if(dist(S,X,Y)>1)pole(X,Y,0,3.6,()=>{pl(X,Y,0,.18,3.6,.18,.6,.62,.64);pl(X,Y,3.5,.55,.5,.8,.75,.76,.78);pl(X,Y-g*.42,3.6,.3,.3,.06,.02,.02,.03);pl(X,Y,2.5,.9,.7,.06,.92,.92,.9);pl(X,Y-g*.04,2.72,.5,.26,.03,.06,.07,.09)})}
-      for(const[sx,sy]of[[1,1],[-1,-1],[1,-1],[-1,1]]){const mx_=x+sx*(wx-.8),my_=y+sy*(wy-.8);pole(mx_,my_,0,6.4,()=>{pl(mx_,my_,0,.45,.6,.45,.4,.4,.39);pl(mx_,my_,0,.2,6.4,.2,.13,.14,.14);
-          if(sx===sy){pl(mx_-sx*wx*.34,my_,6,wx*.68,.16,.16,.13,.14,.14);pl(mx_-sx*wx*.6,my_,5.1,.42,1.25,.34,.5,.38,.03)}else{pl(mx_,my_-sy*wy*.34,6,.16,.16,wy*.68,.13,.14,.14);pl(mx_,my_-sy*wy*.6,5.1,.34,1.25,.42,.5,.38,.03)}})}}
+      for(const[sx,sy]of[[1,1],[-1,-1],[1,-1],[-1,1]]){const mx_=x+sx*sigO(wx),my_=y+sy*sigO(wy);pole(mx_,my_,0,6.4,()=>{pl(mx_,my_,0,.45,.6,.45,.4,.4,.39);pl(mx_,my_,0,.2,6.4,.2,.13,.14,.14);
+          if(sx===sy){pl(mx_-sx*wx*.34,my_,6,wx*.68,.16,.16,.13,.14,.14);pl(mx_-sx*wx*.6,my_,5.1,.42,1.25,.34,.5,.38,.03);pl(mx_-sx*wx*.6,my_,5.17,.32,1.11,.38,.02,.02,.022);pl(mx_-sx*wx*.6,my_,4.95,.7,1.55,.05,.02,.02,.02);pl(mx_,my_-sy*.02,2.95,.4,1.1,.36,.5,.38,.03);pl(mx_,my_-sy*.02,3.01,.3,.98,.4,.02,.02,.022);nmS(mx_-sx*1.5,my_-sy*.12,5.05,sy>0?-Math.PI/2:Math.PI/2,b)}else{pl(mx_,my_-sy*wy*.34,6,.16,.16,wy*.68,.13,.14,.14);pl(mx_,my_-sy*wy*.6,5.1,.34,1.25,.42,.5,.38,.03);pl(mx_,my_-sy*wy*.6,5.17,.38,1.11,.32,.02,.02,.022);pl(mx_,my_-sy*wy*.6,4.95,.05,1.55,.7,.02,.02,.02);pl(mx_,my_,2.95,.36,1.1,.4,.5,.38,.03);pl(mx_,my_,3.01,.4,.98,.3,.02,.02,.022);nmS(mx_-sx*.12,my_-sy*1.5,5.05,sx>0?Math.PI:0,a+3)}})}}
     else if(far>2){const ix_=big?-.7:.9; // alto solo donde de verdad hay que parar, mirando al que llega
       if(ctl(1,a,b)==='stop'){if(L[0])stopS(x+wx+ix_,y-wy-1.6,0);if(L[1])stopS(x-wx-ix_,y+wy+1.6,Math.PI)}
       if(ctl(0,a,b)==='stop'){if(L[2])stopS(x-wx-1.6,y-wy-ix_,-Math.PI/2);if(L[3])stopS(x+wx+1.6,y+wy+ix_,Math.PI/2)}}}
@@ -355,6 +361,9 @@ function gen(ix,iy){
         if(pv)for(const o of[-.65,.65]){const e=ns?[o,0]:[0,o];for(let k=0;k<4;k++){const A=k/4,B=(k+1)/4,sg=v_=>7.85-2.2*v_*(1-v_);c.wire.push(pv[0]+(a-pv[0])*A+e[0],pv[1]+(b-pv[1])*A+e[1],sg(A),pv[0]+(a-pv[0])*B+e[0],pv[1]+(b-pv[1])*B+e[1],sg(B))}}pv=[a,b]}
       if(hash(x,y,13)<.55){const A=at(8,s*(W+1)),B=at(l-8,s*(W+1));c.ped.push([A[0],A[1],B[0],B[1],1])}}}
   for(const[ns,x,y,e]of E){if(e===1&&hash(x,y,21)>.22||e!==1&&hash(x,y,21)>.4)continue;const l=ns?BY:BX,s=hash(x,y,22)<.5?1:-1,q=l*.36,o=WT[e]+(e===1||e===3?1:-.5),a=ns?x+s*o:x+q,b=ns?y+q:y-s*o;if(dist(S,a,b)>2)pole(a,b,0,2.7,()=>{pl(a,b,0,.07,2.7,.07,.5,.51,.52);c.spd.push([a,b,0,(ns?Math.PI/2:0)+(s>0?0:Math.PI),SL[e]])})}
+  // Más señales en la ciudad: semáforo adelante, cruce de peatones, escuela, no estacionar, bicicletas, hospital, alto adelante
+  for(const[ns,x,y,e,i,j]of E)for(const s of[1,-1]){const l=ns?BY:BX,h=hash(x+s,y,41),h2=hash(x,y+s,42),ni=ns?i:i+(s>0?1:0),nj=ns?j+(s>0?1:0):j,sg=signal(ni,nj),al=!sg&&ctl(ns,ni,nj)==='stop',L=[];if(sg&&h<.42)L.push([.5,7]);else if(al&&h<.3)L.push([.46,19]);if(e!==3){if(h2<.2&&WT[e]>8)L.push([.74,6]);else if(h2<.32&&e===1)L.push([.62,8]);else if(h2<.46&&e!==1)L.push([.27,9]);else if(h2<.54)L.push([.3,17]);else if(h2<.57&&e===2)L.push([.3,16]);else if(h2<.66&&e===2)L.push([.8,15])}
+    for(const[f,k]of L){const q=s>0?l*f:l*(1-f),o=WT[e]+(e===1||e===3?1:-.5),a=ns?x+s*o:x+q,b=ns?y+q:y-s*o;if(dist(S,a,b)>2&&landAt(a,b)>8)pole(a,b,0,2.8,()=>{pl(a,b,0,.07,2.8,.07,.5,.51,.52);c.spd.push([a,b,0,(ns?Math.PI/2:0)+(s>0?0:Math.PI),-k,k===9||k===15||k===16?.7:1,k===9||k===15||k===16?.88:1.25])})}}
   // ---- Autopistas: barandas, postes con cable, letreros y vallas ----
   for(const k of[0,1,2])for(const[p,a,b,f,id,q,sm_]of hw[k]){const x=(p[a]+p[b])/2,y=(p[a+1]+p[b+1])/2,L=Math.hypot(p[b]-p[a],p[b+1]-p[a+1]),an=Math.atan2(p[b+1]-p[a+1],p[b]-p[a]),nx=p[a+3],ny=-p[a+2],w=sm_.w[q],u=urban(x,y),ld_=landAt(x,y),z0=sm_.h[q],up=z0>.6||sm_.h[q+1]>.6;
     if(k<2&&!up)for(const s of[1,-1]){const X=x+nx*s*(w+.5),Y=y+ny*s*(w+.5);if(near2(X,Y,0,sm_.id,1.6)||[a,b].some(o=>near2(p[o]+p[o+3]*s*w,p[o+1]-p[o+2]*s*w,0,sm_.id,2))||gridDist(X,Y)<2||hash(id,q>>3,s+2)<.35&&u<.2)continue;pl(X,Y,.42,L+.4,.32,.09,.5,.51,.52,an);for(const r of[-.33,0,.33])sm(X+Math.cos(an)*L*r,Y+Math.sin(an)*L*r,0,.12,.7,.12,.35,.35,.35);c.rail.push([p[a]+nx*s*(w+.5),p[a+1]+ny*s*(w+.5),-.5,2.2,(p[b]-p[a])/L,(p[b+1]-p[a+1])/L,L])}
@@ -362,6 +371,8 @@ function gen(ix,iy){
     else if(!up&&q%2===0&&u<.12){const X=p[a]+nx*(w+5),Y=p[a+1]+ny*(w+5);const okP=(x_,y_)=>dist(S,x_,y_)>2&&landAt(x_,y_)>18&&gridDist(x_,y_)>1.5&&urban(x_,y_)<.12;if(okP(X,Y)){const z=groundAt(c,X,Y),n=Math.min(q+2,p.length/5-1)*5;pole(X,Y,z,9,()=>{pl(X,Y,z-.3,.26,9.3,.26,.22,.15,.1);pl(X,Y,z+8.2,2.4,.14,.16,.22,.15,.1,an+Math.PI/2)});
         const X2=p[n]+p[n+3]*(w+5),Y2=p[n+1]-p[n+2]*(w+5);if(n===a+10&&sm_.h[n/5]<.6&&okP(X2,Y2)&&X2>x0-40&&X2<x0+C+40&&Y2>y0-40&&Y2<y0+C+40){for(const o of[-1.05,0,1.05])for(let r=0;r<4;r++){const A=r/4,B=(r+1)/4,sg=v=>8.35-4*v*(1-v)*1.1;c.wire.push(X+(X2-X)*A+nx*o,Y+(Y2-Y)*A+ny*o,z+sg(A),X+(X2-X)*B+nx*o,Y+(Y2-Y)*B+ny*o,z+sg(B))}}}}
     if(hash(id,q,23)<.045){const s=hash(id,q,24)<.5?1:-1,o=up?w-.3:w+1.8,X=x+nx*s*o,Y=y+ny*s*o;if(up?!near2(X,Y,z0,sm_.id,2):dist(S,X,Y)>.8&&gridDist(X,Y)>3)pole(X,Y,z0,2.7,()=>{pl(X,Y,z0,.07,2.7,.07,.5,.51,.52);c.spd.push([X,Y,z0,an+(s>0?0:Math.PI),limit(k,u)])})}
+    // curvas, incorporaciones, animales, piso mojado y carril de camiones
+    {const N_=p.length/5-1,cr=(m,n)=>p[m*5+2]*p[n*5+3]-p[m*5+3]*p[n*5+2];for(const s of[1,-1]){const h=hash(id*2+(s>0?1:0),q,61),n=s>0?Math.min(N_,q+4):Math.max(0,q-4),t_=cr(q,n);const K_=sm_.k;let k=0;if(Math.abs(t_)>.24&&h<.5)k=t_>0?11:10;else if(K_<2&&h<.07&&rampS.some(r=>(r[0]-x)*(r[0]-x)+(r[1]-y)*(r[1]-y)<8100))k=12;else if(h>.985&&u<.06&&forest>.3)k=13;else if(h>.972&&h<.98)k=20;else if(K_===0&&h>.955&&h<.97)k=22;else if(K_===2&&h>.94&&h<.952)k=23;if(!k)continue;const o=up?w-.3:w+1.8,X=x+nx*s*o,Y=y+ny*s*o,z=k===22?1.35:1.2;if(up?!near2(X,Y,z0,sm_.id,2):dist(S,X,Y)>.8&&gridDist(X,Y)>3)pole(X,Y,z0,3,()=>{pl(X,Y,z0,.08,3,.08,.5,.51,.52);c.spd.push([X,Y,z0+.15,an+(s>0?0:Math.PI),-k,z,z*1.25])})}}
     // letreros verdes: uno por tramo largo, nunca varios seguidos
     const L0=sm_.l0||cum(chains[sm_.id])[id-chains[sm_.id].n0],LP0=L0+p[a+4],cel=Math.floor(LP0/420),pos_=cel*420+30+hash(sm_.id,cel,15)*340,sgOn=pos_>=LP0&&pos_<L0+p[b+4]&&hash(sm_.id,cel,16)<(k===0?.62:.45),hs=sgOn?hash(sm_.id,cel,17)*.05:.06+hash(id,q,15)*.94;if(sgOn){const s=hs*1e4%2<1?1:-1,o=up?w-.35:w+(k===0?4.5:3),X=x+nx*s*o,Y=y+ny*s*o;if(up?!near2(X,Y,z0,sm_.id,2.5):dist(S,X,Y)>1.5&&gridDist(X,Y)>4&&clear(X,Y,6,6))c.sgn.push([X,Y,an+(s>0?0:Math.PI),k,sm_.id,z0])}
     else if(up)continue;else if(hs>.985&&u<.5){const s=hs>.9925?1:-1,X=x+nx*s*(w+13),Y=y+ny*s*(w+13);if(clear(X,Y,12,8,6)&&gridDist(X,Y)>7){const z=groundAt(c,X,Y);for(const o of[-3,3])pl(X+nx*o,Y+ny*o,z,.4,7,.4,.2,.2,.21);c.adv.push(X,Y,z+6.4,12,5.4,.5,an+Math.PI/2,1,1,1)}}
@@ -410,5 +421,5 @@ async function load(prog){
   const[t,a,b,c]=await Promise.all([fetch('map.json').then(r=>r.json()),px('land.png'),px('relief.png'),px('sat.png')]);
   M=t;M.elev=await fetch('elev.json').then(r=>r.ok?r.json():null).catch(()=>null);cut=M.elev&&M.elev.cut?new Set(M.elev.cut):null;{let p_=0;if(cut){cut=new Set;for(const d of M.elev.cut)cut.add(p_+=d)}}{const q=await fetch('sites.json').then(r=>r.ok?r.json():null).catch(()=>null);if(q){for(const[k,a,b]of q.l||[])lmM.set(a*4096+b,k);tolls=q.t||[];for(const t of tolls){const k=Math.floor(t[2]/C)*4096+Math.floor(t[3]/C);tollM.has(k)?tollM.get(k).push(t):tollM.set(k,[t])}sites=q.s;siteM=new Map(q.s.map((s,i)=>[s[1]*4096+s[2],[...s,i]]))}}land=a;rel=b;sat=c;prog&&prog();await new Promise(r=>setTimeout(r,20));index();indexCities();return M}
 const fw=(lon,lat)=>{const p=Math.sqrt(K-2*n*Math.sin(lat*D))/n,a=n*(lon+96)*D;return[RE*p*Math.sin(a)-M.x0,RE*(r0-p*Math.cos(a))-M.y0]};
-return{dist,get tolls(){return tolls},dock,lmM,legs,ctl,siteZone,get sites(){return sites},setSites:v=>{sites=v;siteM=new Map(v.map((s,i)=>[s[1]*4096+s[2],[...s,i]]))},camera,limit,SL,fw,raw,ek,tieNode,edgeX,base,cross,cum,hzAt,segs,SS,HS,COL,C,WT,signal,phase,sample,pieceChain:i=>pr[i],pieceN:()=>pr.length,pieces,gridDist,load,gen,groundAt,GZ,nearest,near,urban,landAt,satAt,lonlat,edge,COL,AW,VT,HW,BX,BY,noise,fbm,hash,rng,ss,cl,U,get M(){return M},get chains(){return chains},get land(){return land},get sat(){return sat}}
+return{dist,get tolls(){return tolls},dock,dockL,lmM,legs,ctl,siteZone,get sites(){return sites},setSites:v=>{sites=v;siteM=new Map(v.map((s,i)=>[s[1]*4096+s[2],[...s,i]]))},camera,sigO,limit,SL,fw,raw,ek,tieNode,edgeX,base,cross,cum,hzAt,segs,SS,HS,COL,C,WT,signal,phase,sample,pieceChain:i=>pr[i],pieceN:()=>pr.length,pieces,gridDist,load,gen,groundAt,GZ,nearest,near,urban,landAt,satAt,lonlat,edge,COL,AW,VT,HW,BX,BY,noise,fbm,hash,rng,ss,cl,U,get M(){return M},get chains(){return chains},get land(){return land},get sat(){return sat}}
 })();
